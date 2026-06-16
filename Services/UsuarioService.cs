@@ -1,4 +1,5 @@
 using MiApiC.Models;
+using MiApiC.DTO;
 using Microsoft.EntityFrameworkCore;
 
 namespace MiApiC.Services
@@ -18,10 +19,19 @@ namespace MiApiC.Services
                         .ToListAsync();
         }
 
-        public async Task<Usuario> Store(Usuario usuario)
+        public async Task<Usuario> Store(StoreUsuarioDto request)
         {
+            var usuario = new Usuario
+            {
+                Email = request.Email,
+                Nombre = request.Nombre,
+                Password = BCrypt.Net.BCrypt.HashPassword(request.Password),
+                Status = 'A'
+            };
+
             _context.Usuarios.Add(usuario);
             await _context.SaveChangesAsync();
+
             return usuario;
         }
 

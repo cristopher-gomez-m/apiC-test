@@ -39,6 +39,11 @@ namespace MiApiC.Migrations
                         .HasColumnType("text")
                         .HasColumnName("nombre");
 
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("password");
+
                     b.Property<char>("Status")
                         .HasColumnType("character(1)")
                         .HasColumnName("status");

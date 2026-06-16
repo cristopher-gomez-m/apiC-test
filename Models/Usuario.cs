@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace MiApiC.Models
 {
@@ -11,6 +12,10 @@ namespace MiApiC.Models
         public string Email { get; set; } = string.Empty;
         [Column("nombre")]
         public string Nombre { get; set; } = string.Empty;
+
+        [Column("password")]
+        [JsonIgnore]
+        public string Password {get; set; }= string.Empty;
         [Column("status")]
         public char Status { get; set; } = 'A';
     }

@@ -1,5 +1,6 @@
 using MiApiC.Models;
 using MiApiC.Services;
+using MiApiC.DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MiApiC.Controllers
@@ -23,15 +24,35 @@ namespace MiApiC.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<Usuario>> CreateUsuario([FromBody] Usuario usuario)
+        public async Task<ActionResult<UsuarioResponseDto>> CreateUsuario([FromBody] StoreUsuarioDto request)
         {
-            if (usuario == null)
+            if (request == null)
             {
                 return BadRequest("Usuario cannot be null");
             }
 
-            var createdUsuario = await _usuarioService.Store(usuario);
-            return CreatedAtAction(nameof(GetUsuarioById), new { id = createdUsuario.Id }, createdUsuario);
+            if (string.IsNullOrWhiteSpace(request.Email) ||
+                string.IsNullOrWhiteSpace(request.Nombre) ||
+                string.IsNullOrWhiteSpace(request.Password))
+            {
+                return BadRequest("Email, nombre y password son obligatorios");
+            }
+
+            var createdUsuario = await _usuarioService.Store(request);
+
+            var response = new UsuarioResponseDto
+            {
+                Id = createdUsuario.Id,
+                Email = createdUsuario.Email,
+                Nombre = createdUsuario.Nombre,
+                Status = createdUsuario.Status
+            };
+
+            return CreatedAtAction(
+                nameof(GetUsuarioById),
+                new { id = createdUsuario.Id },
+                response
+            );
         }
 
         [HttpGet("{id}")]
