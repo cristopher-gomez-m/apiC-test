@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiApiC", "MiApiC.csproj", "{2D9DC10E-29A7-0447-A305-4FFC88132EA2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2D9DC10E-29A7-0447-A305-4FFC88132EA2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2D9DC10E-29A7-0447-A305-4FFC88132EA2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2D9DC10E-29A7-0447-A305-4FFC88132EA2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2D9DC10E-29A7-0447-A305-4FFC88132EA2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {70657967-01BA-475B-9187-540107F11EA7}
+	EndGlobalSection
+EndGlobal

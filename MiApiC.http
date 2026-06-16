@@ -1,0 +1,6 @@
+@MiApiC_HostAddress = http://localhost:5192
+
+GET {{MiApiC_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
