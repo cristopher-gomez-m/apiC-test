@@ -1,34 +1,97 @@
+using System.Text;
 using DotNetEnv;
 using MiApiC.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
+// Carga las variables del archivo .env
 Env.Load();
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+string GetRequiredEnvironmentVariable(string variableName)
+{
+    string? value = Environment.GetEnvironmentVariable(variableName);
 
-string? host = Environment.GetEnvironmentVariable("PG_HOST");
-string? database = Environment.GetEnvironmentVariable("PG_DATABASE");
-string? username = Environment.GetEnvironmentVariable("PG_USER");
-string? password = Environment.GetEnvironmentVariable("PG_PASSWORD");
+    if (string.IsNullOrWhiteSpace(value))
+    {
+        throw new InvalidOperationException(
+            $"La variable de entorno {variableName} no está configurada."
+        );
+    }
 
-string postgresConnectionString = $"Host={host};Database={database};Username={username};Password={password}";
+    return value;
+}
+
+// PostgreSQL
+string host = GetRequiredEnvironmentVariable("PG_HOST");
+string database = GetRequiredEnvironmentVariable("PG_DATABASE");
+string username = GetRequiredEnvironmentVariable("PG_USER");
+string password = GetRequiredEnvironmentVariable("PG_PASSWORD");
+
+// JWT
+string jwtKey = GetRequiredEnvironmentVariable("JWT_KEY");
+string jwtIssuer = GetRequiredEnvironmentVariable("JWT_ISSUER");
+string jwtAudience = GetRequiredEnvironmentVariable("JWT_AUDIENCE");
+
+string postgresConnectionString =
+    $"Host={host};Database={database};Username={username};Password={password}";
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Base de datos
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(postgresConnectionString));
+    options.UseNpgsql(postgresConnectionString)
+);
+
+// Autenticación JWT
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            // Valida que el token esté firmado con nuestra clave.
+            ValidateIssuerSigningKey = true,
+
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)
+            ),
+
+            // Valida quién generó el token.
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+
+            // Valida para qué aplicación fue generado.
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+
+            // Valida que el token no haya expirado.
+            ValidateLifetime = true,
+
+            // Hace que expire exactamente en la fecha indicada.
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi();
-
-builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddControllers();
+
+// Servicios propios
+builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddScoped<AuthService>();
+//builder.Services.AddScoped<JwtService>();
 
 var app = builder.Build();
 
-app.MapControllers();
-
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -36,28 +99,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+// El orden es importante.
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapControllers();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

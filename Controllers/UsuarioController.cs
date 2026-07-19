@@ -2,6 +2,7 @@ using MiApiC.Models;
 using MiApiC.Services;
 using MiApiC.DTO;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MiApiC.Controllers
 {
@@ -16,6 +17,7 @@ namespace MiApiC.Controllers
             _usuarioService = usuarioService;
         }
 
+        [Authorize]
         [HttpGet]
         public async Task<ActionResult<List<Usuario>>> GetUsuariosActivos()
         {

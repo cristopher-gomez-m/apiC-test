@@ -19,6 +19,7 @@ namespace MiApiC.Services
                         .ToListAsync();
         }
 
+    
         public async Task<Usuario> Store(StoreUsuarioDto request)
         {
             var usuario = new Usuario
